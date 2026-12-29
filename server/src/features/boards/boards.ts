@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
 import { pool, transaction } from '../../shared/db';
+import { tell } from '../live/live';
 
 export const boards = Router();
 const DURATIONS = [10, 20, 30, 40, 50, 60]; // minutes, same as the CHECK in the database
@@ -87,6 +88,7 @@ boards.post('/:linkCode/cards', async (req, res) => {
     return;
   }
   res.status(201).json(card);
+  tell(req.params.linkCode, { id: card.id, columnId, text, author: user.name, score: 0, comments: [] });
 });
 
 boards.put('/:linkCode/cards/:cardId/vote', async (req, res) => {

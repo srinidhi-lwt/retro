@@ -2,6 +2,7 @@ import cookieParser from 'cookie-parser';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { auth } from './features/auth/auth';
 import { boards } from './features/boards/boards';
+import { startLive } from './features/live/live';
 import { pool } from './shared/db';
 import { requireAuth } from './features/auth/requireAuth';
 
@@ -24,5 +25,6 @@ app.use((err: Error & { status?: number }, _req: Request, res: Response, _next: 
   res.status(status).json({ message: 'Something went wrong. Please try again.' });
 });
 
-app.listen(PORT, () => console.log(`Retro server on http://localhost:${PORT}`));
+const server = app.listen(PORT, () => console.log(`Retro server on http://localhost:${PORT}`));
+startLive(server);
 

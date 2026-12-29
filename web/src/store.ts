@@ -35,6 +35,20 @@ export const retroApi = createApi({
     getBoard: build.query<Board, string>({
       query: (linkCode) => `/boards/${linkCode}`,
       providesTags: ['Board'],
+      async onCacheEntryAdded(linkCode, { cacheDataLoaded, updateCachedData, cacheEntryRemoved }) {
+        try { await cacheDataLoaded; } catch { return; } // no access, no call
+        const ws = new WebSocket(`/api/live?board=${linkCode}`);
+        ws.onmessage = (e) => {
+          const card: Omit<Card, 'myVote'> = JSON.parse(e.data);
+          updateCachedData((board) => {
+            if (board.cards.some((c) => c.id === card.id)) return; // already here
+            board.cards.push({ ...card, myVote: null });
+            board.cards.sort((a, b) => b.score - a.score || a.id - b.id); // highest first
+          });
+        };
+        await cacheEntryRemoved; // left the board
+        ws.close();
+      },
     }),
     addCard: build.mutation<{ id: number }, { linkCode: string; columnId: number; text: string }>({
       query: ({ linkCode, ...body }) => ({ url: `/boards/${linkCode}/cards`, method: 'POST', body }),
