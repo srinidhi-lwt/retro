@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
-import { pool, transaction } from './db';
+import { pool, transaction } from '../../shared/db';
 
 export const boards = Router();
 const DURATIONS = [10, 20, 30, 40, 50, 60]; // minutes, same as the CHECK in the database

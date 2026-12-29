@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { isAllowedEmail } from './allowedEmail';
-import { pool } from './db';
+import { pool } from '../../shared/db';
 import { sendCode } from './email';
 import { checkCode, createCode, saveCode } from './otp';
 import { requireAuth } from './requireAuth';

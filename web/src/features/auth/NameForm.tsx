@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { errorText, useSaveNameMutation } from './store';
-import { Button, Input } from './ui';
+import { errorText, useSaveNameMutation } from '../../store';
+import { Button, Input } from '../../shared/ui';
 
 export default function NameForm() {
   const [name, setName] = useState('');
@@ -10,7 +10,7 @@ export default function NameForm() {
     <form className="space-y-4" action={() => { saveName(name); }}>
       <Input required maxLength={50} placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
       <Button disabled={isLoading}>{isLoading ? 'Saving...' : 'Continue'}</Button>
-      {error && <p role="alert" className="text-red-600">{errorText(error)}</p>}
+      {error && <p role="alert" className="error">{errorText(error)}</p>}
     </form>
   );
 }

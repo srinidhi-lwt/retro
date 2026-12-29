@@ -1,9 +1,9 @@
 import cookieParser from 'cookie-parser';
 import express, { type NextFunction, type Request, type Response } from 'express';
-import { auth } from './auth';
-import { boards } from './boards';
-import { pool } from './db';
-import { requireAuth } from './requireAuth';
+import { auth } from './features/auth/auth';
+import { boards } from './features/boards/boards';
+import { pool } from './shared/db';
+import { requireAuth } from './features/auth/requireAuth';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8100;

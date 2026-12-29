@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Link, Route, Routes } from 'react-router';
-import BoardPage from './BoardPage';
-import CodeForm from './CodeForm';
-import CreateBoard from './CreateBoard';
-import EmailForm from './EmailForm';
-import NameForm from './NameForm';
+import BoardPage from './features/boards/BoardPage';
+import CodeForm from './features/auth/CodeForm';
+import CreateBoard from './features/boards/CreateBoard';
+import EmailForm from './features/auth/EmailForm';
+import NameForm from './features/auth/NameForm';
 import { errorText, useGetMeQuery, useLogoutMutation } from './store';
-import { Button, Page } from './ui';
+import { Page, QuietButton } from './shared/ui';
 
 export default function App() {
   const [email, setEmail] = useState('');
@@ -19,7 +19,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home name={user.name} />} />
       <Route path="/boards/:linkCode" element={<BoardPage />} />
-      <Route path="*" element={<Page><p>Page not found.</p><Link to="/">Go home</Link></Page>} />
+      <Route path="*" element={<Page><p>Page not found.</p><Link className="font-semibold text-violet-700 underline" to="/">Go home</Link></Page>} />
     </Routes>
   );
   if (email) return <Page><CodeForm email={email} /></Page>;
@@ -35,10 +35,10 @@ function Home({ name }: { name: string | null }) {
 
   return (
     <Page>
-      <p>Hello {name}</p>
+      <p className="text-lg text-slate-600">Hello {name}</p>
       <CreateBoard />
-      <Button onClick={onLogout}>Log out</Button>
-      {error && <p role="alert" className="text-red-600">{errorText(error)}</p>}
+      <div className="-ml-3"><QuietButton onClick={onLogout}>Log out</QuietButton></div>
+      {error && <p role="alert" className="error">{errorText(error)}</p>}
     </Page>
   );
 }

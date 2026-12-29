@@ -1,5 +1,5 @@
 import { createHmac, randomInt } from 'node:crypto';
-import { pool } from './db';
+import { pool } from '../../shared/db';
 
 export const createCode = () =>
   String(randomInt(1_000_000)).padStart(6, '0'); // 42 becomes "000042"

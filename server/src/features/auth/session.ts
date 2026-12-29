@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { pool } from './db';
+import { pool } from '../../shared/db';
 
 const hashToken = (token: string) =>
   createHash('sha256').update(token).digest('hex');

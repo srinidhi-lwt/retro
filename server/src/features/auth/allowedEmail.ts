@@ -3,6 +3,7 @@ const PUBLIC_DOMAINS = new Set([
   'live.com', 'icloud.com', 'proton.me', 'protonmail.com', 'aol.com',
 ]);
 
+const TEST_EMAILS = new Set((process.env.TEST_EMAILS ?? '').split(',')); // exact addresses, not all of Gmail
+
 export const isAllowedEmail = (email: string) =>
-  email === process.env.TEST_EMAIL || // one exact address, not all of Gmail
-  !PUBLIC_DOMAINS.has(email.split('@')[1]);
+  TEST_EMAILS.has(email) || !PUBLIC_DOMAINS.has(email.split('@')[1]);

@@ -1,1 +1,14 @@
 @import "tailwindcss";
+
+@layer base {
+  :root { color-scheme: light; }
+  body { @apply bg-violet-50 text-slate-900 antialiased; }
+  h1, h2 { font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; }
+  button, select { @apply cursor-pointer disabled:cursor-default; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-violet-600; }
+}
+
+@layer components {
+  .field { @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 placeholder:text-slate-500 hover:border-violet-400 focus-visible:border-violet-600 focus-visible:outline-offset-0; }
+  .error { @apply rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800; }
+}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { errorText, useSendOtpMutation } from './store';
-import { Button, Input } from './ui';
+import { errorText, useSendOtpMutation } from '../../store';
+import { Button, Input } from '../../shared/ui';
 
 export default function EmailForm({ onSent }: { onSent: (email: string) => void }) {
   const [email, setEmail] = useState('');
@@ -14,7 +14,7 @@ export default function EmailForm({ onSent }: { onSent: (email: string) => void 
     <form className="space-y-4" action={() => { send(); }}>
       <Input type="email" required placeholder="Work email" value={email} onChange={(e) => setEmail(e.target.value)} />
       <Button disabled={isLoading}>{isLoading ? 'Sending...' : 'Send code'}</Button>
-      {error && <p role="alert" className="text-red-600">{errorText(error)}</p>}
+      {error && <p role="alert" className="error">{errorText(error)}</p>}
     </form>
   );
 }
