@@ -30,21 +30,20 @@ export default function CardDialog({ linkCode, card, myId, locked, column, onClo
         <button disabled={locked} aria-pressed={card.myVote === -1} className={`${pill} border-down-tint text-down-dark enabled:hover:bg-down-soft aria-pressed:border-down aria-pressed:bg-down`} onClick={voting.down}><Down className="size-2.5" />Downvote</button>
       </div>
       {!locked && <WhyForm voting={voting} />}
-      <div className="mt-5 space-y-2.5">
-        <Voters title="Downvoted" none="No downvotes" votes={downs} open icon={<Down className="size-3.5" />} look="bg-down-soft text-down-dark" dot="bg-down-tint text-down-dark" />
-        <Voters title="Upvoted" none="No upvotes yet" votes={ups} open={upsOpen} icon={<Up className="size-3.5" />} look="bg-up-soft text-up" dot="bg-up-tint text-up-dark" />
+      <div className="mt-5 space-y-2.5 empty:hidden">
+        <Voters title="Downvoted" votes={downs} open icon={<Down className="size-3.5" />} look="bg-down-soft text-down-dark" dot="bg-down-tint text-down-dark" />
+        <Voters title="Upvoted" votes={ups} open={upsOpen} icon={<Up className="size-3.5" />} look="bg-up-soft text-up" dot="bg-up-tint text-up-dark" />
       </div>
     </dialog>
   );
 }
 
-type VotersProps = { title: string; none: string; votes: Card['votes']; open: boolean; icon: ReactNode; look: string; dot: string };
-const Voters = ({ title, none, votes, open, icon, look, dot }: VotersProps) => {
-  const row = 'flex min-h-13 items-center gap-2.5 px-4 py-2 font-semibold';
-  if (!votes.length) return <p className={`rounded-2xl ${row} ${look}`}>{icon}{none}</p>;
+type VotersProps = { title: string; votes: Card['votes']; open: boolean; icon: ReactNode; look: string; dot: string };
+const Voters = ({ title, votes, open, icon, look, dot }: VotersProps) => {
+  if (!votes.length) return null; // nobody, so no panel
   return (
     <details open={open} className={`group rounded-2xl ${look}`}>
-      <summary className={`list-none rounded-2xl [&::-webkit-details-marker]:hidden ${row}`}>
+      <summary className="flex min-h-13 list-none items-center gap-2.5 rounded-2xl px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
         {icon}<span className="shrink-0">{title} ({votes.length})</span>
         <span className="min-w-0 flex-1 truncate font-normal"><span className="group-open:hidden">{names(votes)}</span></span>
         <Chevron className="group-open:rotate-180" />
