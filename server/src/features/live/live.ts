@@ -1,6 +1,6 @@
 import type { Server } from 'node:http';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { pool } from '../../shared/db';
+import { canOpenBoard } from '../../repositories/boards';
 import { findSession } from '../auth/session';
 
 const rooms = new Map<string, Set<WebSocket>>(); // board → its open calls
@@ -15,11 +15,8 @@ export const startLive = (server: Server) => {
       const board = url.searchParams.get('board') ?? '';
       const token = req.headers.cookie?.match(/(?:^|; )session=([^;]+)/)?.[1] ?? '';
       const user = await findSession(token); // who are you?
-      const { rowCount } = await pool.query(
-        'SELECT 1 FROM boards WHERE link_code = $1 AND domain = $2',
-        [board, user?.email.split('@')[1]] // is it your company's board?
-      );
-      if (url.pathname !== '/api/live' || !rowCount) {
+      const allowed = await canOpenBoard(board, user?.email.split('@')[1]); // is it your company's board?
+      if (url.pathname !== '/api/live' || !allowed) {
         socket.end('HTTP/1.1 401 Unauthorized\r\n\r\n'); // no
         return;
       }

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { isAllowedEmail } from './allowedEmail';
-import { pool } from '../../shared/db';
+import { findOrCreateUser, renameUser } from '../../repositories/users';
 import { sendCode } from './email';
 import { checkCode, createCode, saveCode } from './otp';
 import { requireAuth } from './requireAuth';
@@ -36,12 +36,7 @@ auth.post('/verify-otp', async (req, res) => {
     res.status(401).json({ message: 'Wrong or expired code.' });
     return;
   }
-  const { rows: [user] } = await pool.query(
-    `INSERT INTO users (email) VALUES ($1)
-     ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email
-     RETURNING id, email, name`, // new or existing user
-    [email]
-  );
+  const user = await findOrCreateUser(email);
   res.cookie('session', await createSession(user.id), {
     httpOnly: true, // JavaScript can't read it
     sameSite: 'lax', // not sent with POSTs from other sites
@@ -61,10 +56,7 @@ auth.patch('/me', requireAuth, async (req, res) => {
     res.status(400).json({ message: 'Enter a name, up to 50 characters.' });
     return;
   }
-  const { rows: [user] } = await pool.query(
-    'UPDATE users SET name = $1 WHERE id = $2 RETURNING id, email, name',
-    [name, res.locals.user.id] // from the session, not from the browser
-  );
+  const user = await renameUser(res.locals.user.id, name); // id from the session, not from the browser
   res.json({ user });
 });
 
