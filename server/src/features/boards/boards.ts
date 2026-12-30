@@ -8,7 +8,7 @@ const DURATIONS = [10, 20, 30, 40, 50, 60]; // minutes, same as the CHECK in the
 
 const sendCard = async (linkCode: string, cardId: number) => { // tell everyone on the board
   const { rows: [card] } = await pool.query(
-    `SELECT k.id, k.column_id AS "columnId", k.text, u.name AS author,
+    `SELECT k.id, k.column_id AS "columnId", k.text, k.created_at AS "createdAt", u.name AS author,
             COALESCE(SUM(v.value), 0)::int AS score,
             COALESCE(
               json_agg(json_build_object('userId', v.user_id, 'author', vu.name, 'value', v.value, 'text', v.comment) ORDER BY v.created_at)
@@ -50,6 +50,46 @@ boards.post('/', async (req, res) => {
   res.status(201).json({ linkCode }); // 201 = created
 });
 
+boards.post('/:linkCode/timer', async (req, res) => {
+  const { user, domain } = res.locals;
+  const { rows: [board] } = await pool.query(
+    `UPDATE boards SET ends_at = now() + duration_min * interval '1 minute'
+     WHERE link_code = $1 AND domain = $2
+       AND creator_id = $3     -- only the creator
+       AND ends_at IS NULL     -- only once
+     RETURNING ends_at AS "endsAt"`,
+    [req.params.linkCode, domain, user.id]
+  );
+  if (!board) {
+    res.status(409).json({ message: 'Only the creator can start the timer, and only once.' });
+    return;
+  }
+  res.json(board);
+  tell(req.params.linkCode, board); // everyone's countdown starts
+});
+
+boards.patch('/:linkCode/timer', async (req, res) => {
+  const minutes = Number(req.body?.minutes);
+  if (![5, 10].includes(minutes)) {
+    res.status(400).json({ message: 'Add 5 or 10 minutes.' });
+    return;
+  }
+  const { user, domain } = res.locals;
+  const { rows: [board] } = await pool.query(
+    `UPDATE boards SET ends_at = ends_at + $4 * interval '1 minute'
+     WHERE link_code = $1 AND domain = $2 AND creator_id = $3
+       AND ends_at > now()     -- only while it runs
+     RETURNING ends_at AS "endsAt"`,
+    [req.params.linkCode, domain, user.id, minutes]
+  );
+  if (!board) {
+    res.status(409).json({ message: 'Only the creator can add time, while the timer runs.' });
+    return;
+  }
+  res.json(board);
+  tell(req.params.linkCode, board); // every countdown jumps
+});
+
 boards.get('/:linkCode', async (req, res) => {
   const { rows: [board] } = await pool.query(
     `SELECT id, name, domain, creator_id AS "creatorId",
@@ -66,7 +106,7 @@ boards.get('/:linkCode', async (req, res) => {
     [board.id]
   );
   const { rows: cards } = await pool.query(
-    `SELECT k.id, k.column_id AS "columnId", k.text, u.name AS author,
+    `SELECT k.id, k.column_id AS "columnId", k.text, k.created_at AS "createdAt", u.name AS author,
             COALESCE(SUM(v.value), 0)::int AS score,
             MAX(v.value) FILTER (WHERE v.user_id = $2) AS "myVote",
             COALESCE(
@@ -86,6 +126,18 @@ boards.get('/:linkCode', async (req, res) => {
   res.json({ ...board, columns, cards });
 });
 
+boards.use('/:linkCode/cards', async (req, res, next) => { // before every card and vote route
+  const { rowCount } = await pool.query(
+    'SELECT 1 FROM boards WHERE link_code = $1 AND domain = $2 AND ends_at <= now()',
+    [req.params.linkCode, res.locals.domain]
+  );
+  if (rowCount) {
+    res.status(409).json({ message: 'Time is up. This board is locked.' });
+    return;
+  }
+  next(); // still open, go on to the route
+});
+
 boards.post('/:linkCode/cards', async (req, res) => {
   const text = String(req.body?.text ?? '').trim();
   const columnId = Number(req.body?.columnId);
@@ -99,7 +151,7 @@ boards.post('/:linkCode/cards', async (req, res) => {
      SELECT c.id, $1, $2
      FROM board_columns c JOIN boards b ON b.id = c.board_id
      WHERE c.id = $3 AND b.link_code = $4 AND b.domain = $5
-     RETURNING id`, // no row if the column isn't on this board
+     RETURNING id, created_at AS "createdAt"`, // no row if the column isn't on this board
     [user.id, text, columnId, req.params.linkCode, domain]
   );
   if (!card) {
@@ -107,7 +159,7 @@ boards.post('/:linkCode/cards', async (req, res) => {
     return;
   }
   res.status(201).json(card);
-  tell(req.params.linkCode, { id: card.id, columnId, text, author: user.name, score: 0, votes: [] });
+  tell(req.params.linkCode, { ...card, columnId, text, author: user.name, score: 0, votes: [] });
 });
 
 boards.put('/:linkCode/cards/:cardId/vote', async (req, res) => {

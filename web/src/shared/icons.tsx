@@ -9,6 +9,10 @@ export const Chevron = ({ className = '' }: Props) => (
   <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`size-4 shrink-0 ${className}`}><path d="M3 5.5l5 5 5-5" /></svg>
 );
 
+export const Cross = () => (
+  <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="size-4"><path d="M3 3l10 10M13 3L3 13" /></svg>
+);
+
 export const Logo = () => (
   <svg aria-hidden="true" viewBox="0 0 44 44" className="size-11 shrink-0">
     <rect x="2" y="12" width="22" height="22" rx="5" fill="#8fd9b6" />

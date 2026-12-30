@@ -36,9 +36,6 @@ export const Input = ({ label, ...props }: ComponentProps<'input'> & { label: st
 export const Button = (props: ComponentProps<'button'>) => (
   <button className="h-13 w-full rounded-full bg-up text-sm font-medium text-white transition-colors hover:bg-up-dark disabled:opacity-60" {...props} />
 );
-export const QuietButton = (props: ComponentProps<'button'>) => (
-  <button className="h-12 rounded-full bg-quiet px-6 font-medium transition-colors hover:bg-[#e3eaf1]" {...props} />
-);
 export const Initial = ({ name, className = 'size-5 bg-[#e6ecf2] text-[10px] text-[#3d4a58]' }: { name: string; className?: string }) => (
   <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full font-semibold ${className}`}>{[...name][0]}</span>
 );

@@ -5,11 +5,11 @@ import { Initial } from '../../shared/ui';
 import { names, splitVotes } from './voters';
 import { useVoting, WhyForm } from './voting';
 
-const arrow = 'relative z-10 grid size-7 place-items-center rounded-lg text-[#6b7785] transition-colors before:absolute before:-inset-1.5 hover:bg-quiet aria-pressed:text-white';
+const arrow = 'relative z-10 grid size-7 place-items-center rounded-lg text-[#6b7785] transition-colors before:absolute before:-inset-1.5 enabled:hover:bg-quiet disabled:opacity-50 aria-pressed:text-white';
 
-type Props = { linkCode: string; card: Card; myId?: number; onOpen: () => void };
+type Props = { linkCode: string; card: Card; myId?: number; locked: boolean; onOpen: () => void };
 
-export default function CardItem({ linkCode, card, myId, onOpen }: Props) {
+export default function CardItem({ linkCode, card, myId, locked, onOpen }: Props) {
   const voting = useVoting(linkCode, card);
   const { ups, downs } = splitVotes(card, myId);
   const who = [ups.length > 0 && `${names(ups)} upvoted`, downs.length > 0 && `${names(downs)} downvoted`].filter(Boolean).join(', ');
@@ -18,9 +18,9 @@ export default function CardItem({ linkCode, card, myId, onOpen }: Props) {
     <article className="relative mt-2.5 rounded-[14px] bg-white p-3 transition-shadow hover:shadow-md">
       <div className="flex gap-3">
         <div className="flex w-7 shrink-0 flex-col items-center">
-          <button aria-label="Upvote" aria-pressed={card.myVote === 1} className={`${arrow} aria-pressed:bg-up`} onClick={voting.up}><Up className="size-3" /></button>
+          <button disabled={locked} aria-label="Upvote" aria-pressed={card.myVote === 1} className={`${arrow} aria-pressed:bg-up`} onClick={voting.up}><Up className="size-3" /></button>
           <span className="text-sm leading-6 font-semibold tabular-nums">{card.score}</span>
-          <button aria-label="Downvote" aria-pressed={card.myVote === -1} className={`${arrow} aria-pressed:bg-down`} onClick={voting.down}><Down className="size-3" /></button>
+          <button disabled={locked} aria-label="Downvote" aria-pressed={card.myVote === -1} className={`${arrow} aria-pressed:bg-down`} onClick={voting.down}><Down className="size-3" /></button>
         </div>
         <div className="min-w-0 flex-1">
           <p className="flex min-h-7 items-center gap-1.5 text-[13px] text-muted"><Initial name={card.author} /><span className="min-w-0 wrap-anywhere">{card.author}</span></p>
@@ -33,7 +33,7 @@ export default function CardItem({ linkCode, card, myId, onOpen }: Props) {
           )}
         </div>
       </div>
-      <WhyForm voting={voting} />
+      {!locked && <WhyForm voting={voting} />}
     </article>
   );
 }

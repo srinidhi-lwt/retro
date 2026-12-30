@@ -4,6 +4,8 @@ import AddCard from '../cards/AddCard';
 import CardDialog from '../cards/CardDialog';
 import { errorText } from '../../api/api';
 import { useGetBoardQuery } from '../../api/boards';
+import Timer from './Timer';
+import { useLocked } from './useLocked';
 import CardItem from '../cards/CardItem';
 import { useGetMeQuery } from '../../api/auth';
 import { Logo } from '../../shared/icons';
@@ -20,6 +22,7 @@ export default function BoardPage() {
   const { linkCode = '' } = useParams(); // from the address
   const { currentData: board, error } = useGetBoardQuery(linkCode, { refetchOnMountOrArgChange: true }); // always fresh when we open it
   useLiveCards(linkCode, Boolean(board));
+  const locked = useLocked(board?.endsAt);
   const myId = useGetMeQuery().data?.user.id; // from the cache, to show "You"
   const [openId, setOpenId] = useState<number | null>(null); // which card is open
   const openCard = board?.cards.find((card) => card.id === openId);
@@ -32,21 +35,22 @@ export default function BoardPage() {
       <header className="flex items-center gap-4 px-4 pt-6 pb-5 sm:px-6">
         <Logo />
         <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{board.name}</h1>
+        <div className="ml-auto shrink-0"><Timer linkCode={linkCode} board={board} isCreator={board.creatorId === myId} /></div>
       </header>
       <div className="grid grid-cols-1 items-start gap-4 px-4 pb-8 sm:px-6 md:grid-cols-3">
         {board.columns.map((c, i) => (
           <section key={c.id} className={`min-w-0 rounded-[20px] px-3.5 pt-5 pb-3.5 ${LOOKS[i].column}`}>
             <h2 className="px-1.5 text-base font-semibold">{c.title}</h2>
             <p className="mt-0.5 mb-3.5 px-1.5 text-[13px] text-[#4a5664]">{LOOKS[i].hint}</p>
-            <AddCard linkCode={linkCode} columnId={c.id} className={LOOKS[i].field} />
+            {!locked && <AddCard linkCode={linkCode} columnId={c.id} className={LOOKS[i].field} />}
             {board.cards.filter((card) => card.columnId === c.id).map((card) => (
-              <CardItem key={card.id} linkCode={linkCode} card={card} myId={myId} onOpen={() => setOpenId(card.id)} />
+              <CardItem key={card.id} locked={locked} linkCode={linkCode} card={card} myId={myId} onOpen={() => setOpenId(card.id)} />
             ))}
           </section>
         ))}
       </div>
       {openCard && (
-        <CardDialog linkCode={linkCode} card={openCard} myId={myId} onClose={() => setOpenId(null)}
+        <CardDialog locked={locked} linkCode={linkCode} card={openCard} myId={myId} onClose={() => setOpenId(null)}
           column={<span className={`inline-block rounded-full px-3.5 py-1 text-xs font-medium ${LOOKS[openColumn].column} ${LOOKS[openColumn].tag}`}>{board.columns[openColumn].title}</span>} />
       )}
     </main>
