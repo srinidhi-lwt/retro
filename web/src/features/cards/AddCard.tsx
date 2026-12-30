@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { errorText, useAddCardMutation } from '../../store';
+import { errorText } from '../../api/api';
+import { useAddCardMutation } from '../../api/cards';
 
 export default function AddCard({ linkCode, columnId }: { linkCode: string; columnId: number }) {
   const [text, setText] = useState('');

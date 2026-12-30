@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { errorText, useVerifyOtpMutation } from '../../store';
+import { errorText } from '../../api/api';
+import { useVerifyOtpMutation } from '../../api/auth';
 import { Button, Input } from '../../shared/ui';
 
 export default function CodeForm({ email }: { email: string }) {

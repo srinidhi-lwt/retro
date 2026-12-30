@@ -5,7 +5,8 @@ import CodeForm from './features/auth/CodeForm';
 import CreateBoard from './features/boards/CreateBoard';
 import EmailForm from './features/auth/EmailForm';
 import NameForm from './features/auth/NameForm';
-import { errorText, useGetMeQuery, useLogoutMutation } from './store';
+import { errorText } from './api/api';
+import { useGetMeQuery, useLogoutMutation } from './api/auth';
 import { Page, QuietButton } from './shared/ui';
 
 export default function App() {

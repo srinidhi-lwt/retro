@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import AddCard from '../cards/AddCard';
 import CardDialog from '../cards/CardDialog';
-import { errorText, useGetBoardQuery } from '../../store';
+import { errorText } from '../../api/api';
+import { useGetBoardQuery } from '../../api/boards';
 import Votes from '../cards/Votes';
+import { useLiveCards } from './useLiveCards';
 
 // one look per column, in order: went well, needs improvement, action items
 const LOOKS = [
@@ -14,7 +16,8 @@ const LOOKS = [
 
 export default function BoardPage() {
   const { linkCode = '' } = useParams(); // from the address
-  const { data: board, error } = useGetBoardQuery(linkCode);
+  const { currentData: board, error } = useGetBoardQuery(linkCode, { refetchOnMountOrArgChange: true }); // always fresh when we open it
+  useLiveCards(linkCode, Boolean(board));
   const [openId, setOpenId] = useState<number | null>(null); // which card is open
   const openCard = board?.cards.find((card) => card.id === openId);
   if (error) return <p role="alert" className="error m-6">{errorText(error)}</p>;

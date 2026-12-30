@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { errorText, useVoteMutation, type Card } from '../../store';
+import { errorText } from '../../api/api';
+import { type Card } from '../../api/boards';
+import { useVoteMutation } from '../../api/cards';
 import { Input } from '../../shared/ui';
 
 const style = 'relative z-10 size-7 rounded-full text-[10px] text-slate-500 transition-colors';

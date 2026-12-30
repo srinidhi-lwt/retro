@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { errorText, useSendOtpMutation } from '../../store';
+import { errorText } from '../../api/api';
+import { useSendOtpMutation } from '../../api/auth';
 import { Button, Input } from '../../shared/ui';
 
 export default function EmailForm({ onSent }: { onSent: (email: string) => void }) {

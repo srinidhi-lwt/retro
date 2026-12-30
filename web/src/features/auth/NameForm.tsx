@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { errorText, useSaveNameMutation } from '../../store';
+import { errorText } from '../../api/api';
+import { useSaveNameMutation } from '../../api/auth';
 import { Button, Input } from '../../shared/ui';
 
 export default function NameForm() {

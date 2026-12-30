@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { errorText, useCreateBoardMutation } from '../../store';
+import { errorText } from '../../api/api';
+import { useCreateBoardMutation } from '../../api/boards';
 import { Button, Input } from '../../shared/ui';
 
 export default function CreateBoard() {

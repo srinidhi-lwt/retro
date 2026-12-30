@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { Card } from '../../store';
+import type { Card } from '../../api/boards';
 import { QuietButton } from '../../shared/ui';
 import Votes from './Votes';
 
