@@ -6,6 +6,25 @@ import { tell } from '../live/live';
 export const boards = Router();
 const DURATIONS = [10, 20, 30, 40, 50, 60]; // minutes, same as the CHECK in the database
 
+const sendCard = async (linkCode: string, cardId: number) => { // tell everyone on the board
+  const { rows: [card] } = await pool.query(
+    `SELECT k.id, k.column_id AS "columnId", k.text, u.name AS author,
+            COALESCE(SUM(v.value), 0)::int AS score,
+            COALESCE(
+              json_agg(json_build_object('userId', v.user_id, 'author', vu.name, 'value', v.value, 'text', v.comment) ORDER BY v.created_at)
+                FILTER (WHERE v.user_id IS NOT NULL), '[]'
+            ) AS votes
+     FROM cards k
+     JOIN users u ON u.id = k.author_id
+     LEFT JOIN votes v ON v.card_id = k.id
+     LEFT JOIN users vu ON vu.id = v.user_id
+     WHERE k.id = $1
+     GROUP BY k.id, u.name`, // no myVote: it differs for each person
+    [cardId]
+  );
+  if (card) tell(linkCode, card);
+};
+
 boards.post('/', async (req, res) => {
   const name = String(req.body?.name ?? '').trim();
   const minutes = Number(req.body?.durationMin);
@@ -52,8 +71,8 @@ boards.get('/:linkCode', async (req, res) => {
             MAX(v.value) FILTER (WHERE v.user_id = $2) AS "myVote",
             COALESCE(
               json_agg(json_build_object('userId', v.user_id, 'author', vu.name, 'value', v.value, 'text', v.comment) ORDER BY v.created_at)
-                FILTER (WHERE v.comment <> ''), '[]'
-            ) AS comments
+                FILTER (WHERE v.user_id IS NOT NULL), '[]'
+            ) AS votes
      FROM cards k
      JOIN board_columns c ON c.id = k.column_id
      JOIN users u ON u.id = k.author_id
@@ -88,7 +107,7 @@ boards.post('/:linkCode/cards', async (req, res) => {
     return;
   }
   res.status(201).json(card);
-  tell(req.params.linkCode, { id: card.id, columnId, text, author: user.name, score: 0, comments: [] });
+  tell(req.params.linkCode, { id: card.id, columnId, text, author: user.name, score: 0, votes: [] });
 });
 
 boards.put('/:linkCode/cards/:cardId/vote', async (req, res) => {
@@ -114,16 +133,19 @@ boards.put('/:linkCode/cards/:cardId/vote', async (req, res) => {
     return;
   }
   res.json({ message: 'Voted.' });
+  sendCard(req.params.linkCode, cardId).catch(console.error); // already saved, so only log
 });
 
 boards.delete('/:linkCode/cards/:cardId/vote', async (req, res) => {
   const { user, domain } = res.locals;
-  await pool.query(
+  const cardId = Number(req.params.cardId);
+  const { rowCount } = await pool.query(
     `DELETE FROM votes v
      USING cards k, board_columns c, boards b
      WHERE v.card_id = k.id AND k.column_id = c.id AND c.board_id = b.id
        AND v.user_id = $1 AND k.id = $2 AND b.link_code = $3 AND b.domain = $4`,
-    [user.id, Number(req.params.cardId), req.params.linkCode, domain]
+    [user.id, cardId, req.params.linkCode, domain]
   );
   res.json({ message: 'Vote removed.' });
+  if (rowCount) sendCard(req.params.linkCode, cardId).catch(console.error); // only if a vote was removed
 });

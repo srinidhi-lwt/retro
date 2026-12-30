@@ -3,7 +3,7 @@ import { api } from './api';
 export type Card = {
   id: number; columnId: number; text: string; author: string;
   score: number; myVote: 1 | -1 | null;
-  comments: { userId: number; author: string; value: 1 | -1; text: string }[];
+  votes: { userId: number; author: string; value: 1 | -1; text: string }[];
 };
 export type Board = {
   id: number; name: string; creatorId: number; durationMin: number;

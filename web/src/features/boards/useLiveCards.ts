@@ -8,15 +8,29 @@ export const useLiveCards = (linkCode: string, loaded: boolean) => {
 
   useEffect(() => {
     if (!loaded) return; // wait for the board
-    const ws = new WebSocket(`/api/live?board=${linkCode}`);
-    ws.onmessage = (e) => {
-      const card: Omit<Card, 'myVote'> = JSON.parse(e.data);
-      dispatch(boardsApi.util.updateQueryData('getBoard', linkCode, (board) => {
-        if (board.cards.some((c) => c.id === card.id)) return; // already here
-        board.cards.push({ ...card, myVote: null });
-        board.cards.sort((a, b) => b.score - a.score || a.id - b.id); // highest first
-      }));
+    let ws: WebSocket;
+    let timer: ReturnType<typeof setTimeout>;
+
+    const connect = () => {
+      ws = new WebSocket(`/api/live?board=${linkCode}`);
+      ws.onopen = () => dispatch(boardsApi.util.invalidateTags(['Board'])); // load what we missed
+      ws.onmessage = (e) => {
+        const card: Omit<Card, 'myVote'> = JSON.parse(e.data);
+        dispatch(boardsApi.util.updateQueryData('getBoard', linkCode, (board) => {
+          const old = board.cards.find((c) => c.id === card.id);
+          if (old) Object.assign(old, card); // new score and votes, my own vote stays
+          else board.cards.push({ ...card, myVote: null });
+          board.cards.sort((a, b) => b.score - a.score || a.id - b.id); // highest first
+        }));
+      };
+      ws.onclose = () => { timer = setTimeout(connect, 2000); }; // lost it, try again
     };
-    return () => ws.close(); // left the page
+
+    connect();
+    return () => { // left the page
+      ws.onclose = null; // closed on purpose, don't reconnect
+      clearTimeout(timer);
+      ws.close();
+    };
   }, [linkCode, loaded, dispatch]);
 };

@@ -25,7 +25,7 @@ const cardsApi = api.injectEndpoints({
         );
         try { await queryFulfilled; } catch { change.undo(); } // failed, put it back
       },
-      invalidatesTags: (_result, error) => (error ? [] : ['Board']),
+      invalidatesTags: ['Board'], // also after an error, others may have changed it
     }),
   }),
 });

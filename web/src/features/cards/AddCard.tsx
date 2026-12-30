@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { errorText } from '../../api/api';
 import { useAddCardMutation } from '../../api/cards';
 
-export default function AddCard({ linkCode, columnId }: { linkCode: string; columnId: number }) {
+export default function AddCard({ linkCode, columnId, className }: { linkCode: string; columnId: number; className: string }) {
   const [text, setText] = useState('');
   const [addCard, { error }] = useAddCardMutation();
   const sending = useRef(false);
@@ -20,9 +20,9 @@ export default function AddCard({ linkCode, columnId }: { linkCode: string; colu
   };
 
   return (
-    <form className="mt-3" action={() => { add(); }}>
-      <textarea required maxLength={500} rows={2} enterKeyHint="send" placeholder="Add a card, then press Enter" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown}
-        className="field field-sizing-content max-h-60 min-h-18 resize-none" />
+    <form action={() => { add(); }}>
+      <textarea required maxLength={500} rows={1} enterKeyHint="send" aria-label="New card" placeholder="Type here, press Enter" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown}
+        className={`field-sizing-content block max-h-60 min-h-12 w-full resize-none rounded-[14px] border-2 border-dashed bg-white px-4 py-3 text-base md:text-sm placeholder:text-muted focus-visible:border-solid focus-visible:outline-0 ${className}`} />
       {error && <p role="alert" className="error mt-2">{errorText(error)}</p>}
     </form>
   );

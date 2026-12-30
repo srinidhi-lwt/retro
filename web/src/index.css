@@ -1,14 +1,31 @@
 @import "tailwindcss";
+@import "@fontsource-variable/lexend";
+
+@theme {
+  --font-sans: 'Lexend Variable', 'Trebuchet MS', sans-serif;
+  --color-ink: #1f2a37;
+  --color-muted: #55616f;
+  --color-quiet: #f1f5f9;
+  --color-edge: #c3d0de;
+  /* up = blue, down = orange: easy to tell apart for colour-blind people */
+  --color-up: #1f5fae;
+  --color-up-dark: #174a89;
+  --color-up-tint: #cfe3fb;
+  --color-up-soft: #edf5fe;
+  --color-down: #b8520f;
+  --color-down-dark: #97440d;
+  --color-down-tint: #ffd9b5;
+  --color-down-soft: #fff4ea;
+}
 
 @layer base {
   :root { color-scheme: light; }
-  body { @apply bg-violet-50 text-slate-900 antialiased; }
-  h1, h2 { font-family: ui-rounded, 'SF Pro Rounded', system-ui, sans-serif; }
-  button, select { @apply cursor-pointer disabled:cursor-default; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-violet-600; }
+  body { @apply bg-white text-sm text-ink; }
+  button, summary { @apply cursor-pointer disabled:cursor-default; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-up; }
 }
 
 @layer components {
-  .field { @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 placeholder:text-slate-500 hover:border-violet-400 focus-visible:border-violet-600 focus-visible:outline-offset-0; }
-  .error { @apply rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-800; }
+  .field { @apply h-13 w-full rounded-[14px] border-2 border-edge bg-white px-4 text-base md:text-sm placeholder:text-muted focus-visible:border-up focus-visible:outline-0; }
+  .error { @apply rounded-xl bg-down-soft px-4 py-2.5 text-sm text-down-dark; }
 }
