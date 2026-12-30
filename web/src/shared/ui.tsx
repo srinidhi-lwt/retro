@@ -4,7 +4,7 @@ import { Logo } from './icons';
 type PageProps = { title?: string; corner?: ReactNode; side?: ReactNode; children: ReactNode };
 export const Page = ({ title, corner, side = <Steps />, children }: PageProps) => (
   <div className="grid min-h-screen lg:grid-cols-2">
-    <div aria-hidden="true" className="hidden content-center gap-4 bg-[#f3f8fd] px-20 py-12 lg:grid">{side}</div>
+    <div aria-hidden="true" className="hidden content-center gap-4 bg-linear-135 from-[#cfe2fd] via-[#e6dcfb] to-[#ffe3cd] px-20 py-12 lg:grid">{side}</div>
     <main className="grid content-center justify-items-center px-6 py-12">
       <div className="w-full max-w-[400px] min-w-0 space-y-6">
         <div className="flex items-center justify-between gap-4">
@@ -24,7 +24,7 @@ const STEPS = [ // the pictures beside the login form
   { text: 'Leave with a plan', look: 'ml-16 bg-[#cde3fc] text-up', d: 'M9 6h34v40H9zM15 18l3 3 5-6M15 32l3 3 5-6M29 19h8M29 33h8' },
 ];
 const Steps = () => STEPS.map((s) => (
-  <div key={s.text} className={`flex max-w-[400px] items-center gap-5 rounded-[20px] px-6 py-5 ${s.look}`}>
+  <div key={s.text} className={`flex max-w-[400px] items-center gap-5 rounded-[20px] border-2 border-white px-6 py-5 shadow-lg shadow-[#5b3a9e]/10 ${s.look}`}>
     <svg viewBox="0 0 52 52" fill="#ffffff" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="size-13 shrink-0"><path d={s.d} /></svg>
     <span className="text-base font-medium text-ink">{s.text}</span>
   </div>

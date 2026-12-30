@@ -62,8 +62,8 @@ function Home({ name }: { name: string | null }) {
 
 const Preview = () => ( // an empty board, only for decoration
   <div className="grid grid-cols-3 gap-3 text-sm leading-snug font-medium">
-    <div className="h-72 rounded-[18px] bg-[#cdf0de] px-3 py-4 text-[#17694a]">What went well</div>
-    <div className="h-72 rounded-[18px] bg-[#ffdfc2] px-3 py-4 text-down-dark">What needs improvement</div>
-    <div className="h-72 rounded-[18px] bg-[#cde3fc] px-3 py-4 text-up">Action items</div>
+    <div className="h-72 rounded-[18px] border-2 border-white shadow-lg shadow-[#5b3a9e]/10 bg-[#cdf0de] px-3 py-4 text-[#17694a]">What went well</div>
+    <div className="h-72 rounded-[18px] border-2 border-white shadow-lg shadow-[#5b3a9e]/10 bg-[#ffdfc2] px-3 py-4 text-down-dark">What needs improvement</div>
+    <div className="h-72 rounded-[18px] border-2 border-white shadow-lg shadow-[#5b3a9e]/10 bg-[#cde3fc] px-3 py-4 text-up">Action items</div>
   </div>
 );
