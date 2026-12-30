@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import AddCard from '../cards/AddCard';
 import CardDialog from '../cards/CardDialog';
 import { errorText } from '../../api/api';
@@ -8,7 +8,8 @@ import Timer from './Timer';
 import { useLocked } from './useLocked';
 import CardItem from '../cards/CardItem';
 import { useGetMeQuery } from '../../api/auth';
-import { Logo } from '../../shared/icons';
+import { createdOn } from '../../shared/date';
+import { Chevron, Logo } from '../../shared/icons';
 import { useLiveCards } from './useLiveCards';
 
 // one look per column, in order: went well, needs improvement, action items
@@ -32,10 +33,13 @@ export default function BoardPage() {
 
   return (
     <main className="min-h-screen">
-      <header className="flex items-center gap-4 px-4 pt-6 pb-5 sm:px-6">
-        <Logo />
-        <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{board.name}</h1>
-        <div className="ml-auto shrink-0"><Timer linkCode={linkCode} board={board} isCreator={board.creatorId === myId} /></div>
+      <header className="flex flex-wrap items-center gap-4 px-4 pt-6 pb-5 sm:px-6">
+        <Link to="/" aria-label="Home" title="Home" className="flex shrink-0 items-center gap-1 rounded-xl text-muted transition-colors hover:text-ink"><Chevron className="rotate-90" /><Logo /></Link>
+        <div className="min-w-0 flex-1">
+          <h1 className="min-w-0 text-xl font-semibold wrap-anywhere">{board.name}</h1>
+          <p className="mt-0.5 text-[13px] text-muted wrap-anywhere">Created by {board.creator} · {createdOn(board.createdAt)}</p>
+        </div>
+        <div className="w-full shrink-0 sm:w-auto"><Timer linkCode={linkCode} board={board} isCreator={board.creatorId === myId} /></div>
       </header>
       <div className="grid grid-cols-1 items-start gap-4 px-4 pb-8 sm:px-6 md:grid-cols-3">
         {board.columns.map((c, i) => (

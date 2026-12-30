@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { Router } from 'express';
-import { addTime, createBoard, findBoard, findColumns, isLocked, startTimer } from '../../repositories/boards';
+import { addTime, createBoard, findBoard, findBoards, findColumns, isLocked, startTimer } from '../../repositories/boards';
 import { findCard, findCards, insertCard } from '../../repositories/cards';
 import { deleteVote, saveVote } from '../../repositories/votes';
 import { tell } from '../live/live';
@@ -12,6 +12,11 @@ const sendCard = async (linkCode: string, cardId: number) => { // tell everyone 
   const card = await findCard(cardId);
   if (card) tell(linkCode, card);
 };
+
+boards.get('/', async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(String(req.query.limit)) || 5, 1), 100); // 1 to 100
+  res.json(await findBoards(res.locals.domain, limit)); // domain from the session
+});
 
 boards.post('/', async (req, res) => {
   const name = String(req.body?.name ?? '').trim();

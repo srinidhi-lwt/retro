@@ -6,7 +6,7 @@ export type Card = {
   votes: { userId: number; author: string; value: 1 | -1; text: string }[];
 };
 export type Board = {
-  id: number; name: string; creatorId: number; durationMin: number;
+  id: number; name: string; creatorId: number; creator: string; createdAt: string; durationMin: number;
   endsAt: string | null; columns: { id: number; title: string }[];
   cards: Card[];
 };
@@ -18,8 +18,13 @@ export const boardsApi = api.injectEndpoints({
       providesTags: ['Board'],
 
     }),
+    getBoards: build.query<{ linkCode: string; name: string; createdAt: string }[], number>({
+      query: (limit) => `/boards?limit=${limit}`,
+      providesTags: ['Board'],
+    }),
     createBoard: build.mutation<{ linkCode: string }, { name: string; durationMin: number }>({
       query: (body) => ({ url: '/boards', method: 'POST', body }),
+      invalidatesTags: ['Board'], // the new board appears in the list
     }),
     startTimer: build.mutation<{ endsAt: string }, string>({
       query: (linkCode) => ({ url: `/boards/${linkCode}/timer`, method: 'POST' }),
@@ -32,4 +37,4 @@ export const boardsApi = api.injectEndpoints({
   }),
 });
 
-export const { useGetBoardQuery, useCreateBoardMutation, useStartTimerMutation, useAddTimeMutation } = boardsApi;
+export const { useGetBoardQuery, useGetBoardsQuery, useCreateBoardMutation, useStartTimerMutation, useAddTimeMutation } = boardsApi;

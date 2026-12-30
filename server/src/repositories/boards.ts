@@ -1,6 +1,6 @@
 import { pool, transaction } from '../shared/db';
 
-type Board = { id: number; name: string; domain: string; creatorId: number; durationMin: number; endsAt: Date | null };
+type Board = { id: number; name: string; domain: string; creatorId: number; creator: string; createdAt: Date; durationMin: number; endsAt: Date | null };
 type NewBoard = { creatorId: number; name: string; linkCode: string; domain: string; minutes: number };
 
 export const createBoard = ({ creatorId, name, linkCode, domain, minutes }: NewBoard) =>
@@ -19,12 +19,24 @@ export const createBoard = ({ creatorId, name, linkCode, domain, minutes }: NewB
 
 export const findBoard = async (linkCode: string) => {
   const { rows } = await pool.query<Board>(
-    `SELECT id, name, domain, creator_id AS "creatorId",
-            duration_min AS "durationMin", ends_at AS "endsAt"
-     FROM boards WHERE link_code = $1`,
+    `SELECT b.id, b.name, b.domain, b.creator_id AS "creatorId",
+            u.name AS creator, b.created_at AS "createdAt",
+            b.duration_min AS "durationMin", b.ends_at AS "endsAt"
+     FROM boards b JOIN users u ON u.id = b.creator_id
+     WHERE b.link_code = $1`,
     [linkCode]
   );
   return rows.at(0);
+};
+
+export const findBoards = async (domain: string, limit: number) => {
+  const { rows } = await pool.query<{ linkCode: string; name: string; createdAt: Date }>(
+    `SELECT link_code AS "linkCode", name, created_at AS "createdAt" FROM boards
+     WHERE domain = $1
+     ORDER BY created_at DESC LIMIT $2`, // newest first
+    [domain, limit]
+  );
+  return rows;
 };
 
 export const findColumns = async (boardId: number) => {

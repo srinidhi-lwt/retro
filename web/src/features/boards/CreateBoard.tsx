@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { useNavigate } from 'react-router';
 import { errorText } from '../../api/api';
 import { useCreateBoardMutation } from '../../api/boards';
 import { Button, Input } from '../../shared/ui';
@@ -7,10 +7,15 @@ import { Button, Input } from '../../shared/ui';
 export default function CreateBoard() {
   const [name, setName] = useState('');
   const [durationMin, setDurationMin] = useState(30);
-  const [createBoard, { data, isLoading, error }] = useCreateBoardMutation();
+  const navigate = useNavigate();
+  const [createBoard, { isLoading, error }] = useCreateBoardMutation();
+  const onCreate = async () => {
+    const { data } = await createBoard({ name, durationMin });
+    if (data) navigate(`/boards/${data.linkCode}`); // only if it worked
+  };
 
   return (
-    <form className="space-y-5" action={() => { createBoard({ name, durationMin }); }}>
+    <form className="space-y-5" action={onCreate}>
       <Input label="Board name" required maxLength={100} placeholder="Sprint 12" value={name} onChange={(e) => setName(e.target.value)} />
       <fieldset>
         <legend className="mb-2 font-medium">How many minutes?</legend>
@@ -23,7 +28,6 @@ export default function CreateBoard() {
       </fieldset>
       <Button disabled={isLoading}>{isLoading ? 'Creating...' : 'Create board'}</Button>
       {error && <p role="alert" className="error">{errorText(error)}</p>}
-      {data && <Link className="grid h-13 place-items-center rounded-full border-2 border-up-tint text-sm font-medium text-up transition-colors hover:bg-up-soft" to={`/boards/${data.linkCode}`}>Open board</Link>}
     </form>
   );
 }
